@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MineCraft Web | Jogue direto do navegador!</title>
+    <!-- Font Awesome e Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Minecraft', sans-serif;
+            background: linear-gradient(145deg, #1a472a 0%, #0e2a1a 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Blocos pixelados decorativos */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Efeito de grama nas laterais */
+        .grass-border {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: repeating-linear-gradient(45deg, #3c8c40, #3c8c40 30px, #2d6a30 30px, #2d6a30 60px);
+            z-index: 1;
+            box-shadow: 0 -5px 0 #5a3e1a;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 24px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header com estilo creeper */
+        .hero {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            border: 2px solid #7c9c3f;
+            box-shadow: 0 20px 35px -10px black;
+            animation: floatGlow 3s infinite alternate;
+        }
+
+        @keyframes floatGlow {
+            0% { box-shadow: 0 20px 35px -10px black; transform: translateY(0px);}
+            100% { box-shadow: 0 25px 45px -5px #6b8c3a; transform: translateY(-5px);}
+        }
+
+        .logo {
+            font-size: 4.2rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #FFD966, #FF8C42, #E63946);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 4px 4px 0 #2d2d2d;
+            margin-bottom: 16px;
+        }
+
+        .logo i {
+            font-size: 3.5rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #FFD966;
+            text-shadow: none;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            background: #1e2a1ecc;
+            display: inline-block;
+            padding: 8px 28px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+        }
+
+        /* Cards de informações */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 28px;
+            margin: 50px 0;
+        }
+
+        .card {
+            background: rgba(25, 35, 25, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 36px;
+            padding: 28px 18px;
+            text-align: center;
+            border: 1px solid #7c9c3f;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #FFD966;
+            background: #1e301ec2;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            color: #FFD966;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #ddd;
+        }
+
+        /* Botão principal - JOGAR AGORA */
+        .play-section {
+            text-align: center;
+            margin: 40px 0 50px;
+        }
+
+        .btn-play {
+            background: radial-gradient(circle at 30% 10%, #3cba54, #1e8e3e);
+            border: none;
+            padding: 24px 60px;
+            font-size: 2rem;
+            font-weight: 800;
+            border-radius: 100px;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s linear;
+            font-family: inherit;
+            letter-spacing: 2px;
+            box-shadow: 0 15px 0 #0b5e2e;
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-play:active {
+            transform: translateY(6px);
+            box-shadow: 0 6px 0 #0b5e2e;
+        }
+
+        .btn-play i {
+            font-size: 2.2rem;
+        }
+
+        /* Características do jogo */
+        .features {
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 48px;
+            padding: 40px 30px;
+            margin: 50px 0;
+            backdrop-filter: blur(5px);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-item {
+            background: #111c0eaa;
+            border-radius: 28px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.2s;
+            border: 1px solid #5a8f3c;
+        }
+
+        .feature-emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* Como jogar (passos) */
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .step {
+            background: #0f1a0fcc;
+            border-radius: 32px;
+            width: 220px;
+            padding: 20px;
+            text-align: center;
+            border-left: 6px solid #FFD966;
+        }
+
+        .step-number {
+            background: #FF8C42;
+            width: 48px;
+            height: 48px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+            margin: 0 auto 15px;
+            color: #1e1e1e;
+        }
+
+        /* Aviso e compatibilidade */
+        .alert-note {
+            background: #ffb34733;
+            border-left: 6px solid #ffaa33;
+            border-radius: 28px;
+            padding: 20px;
+            margin: 35px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px 20px 20px;
+            border-top: 1px solid #7c9c3f55;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 680px) {
+            .logo {
+                font-size: 2.2rem;
+            }
+            .btn-play {
+                padding: 18px 30px;
+                font-size: 1.3rem;
+                gap: 10px;
+            }
+            .btn-play i {
+                font-size: 1.6rem;
+            }
+            .hero {
+                padding: 25px 12px;
+            }
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="grass-border"></div>
+
+<div class="container">
+    <!-- Cabeçalho com estilo e ícones -->
+    <div class="hero">
+        <div class="logo">
+            <i class="fas fa-cube"></i> MINECRAFT WEB <i class="fas fa-gamepad"></i>
+        </div>
+        <div class="subtitle">
+            <i class="fas fa-globe"></i> Jogue diretamente do navegador • Sem instalação • Grátis
+        </div>
+    </div>
+
+    <!-- Cards informativos -->
+    <div class="info-cards">
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <h3>Rápido & Leve</h3>
+            <p>Otimizado para rodar em qualquer PC, Chromebook ou até mesmo no celular! Basta ter um navegador moderno.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <h3>Multiplayer</h3>
+            <p>Jogue com seus amigos! O suporte multiplayer está disponível, crie ou entre em servidores.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-crown"></i></div>
+            <h3>Versão 1.12.2</h3>
+            <p>Minecraft Java Edition 1.12.2 completo, com todos os blocos, itens e mecânicas clássicas.</p>
+        </div>
+        <div class="card">
+            <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+            <h3>100% Seguro</h3>
+            <p>Ambiente confiável e gratuito. Nenhum download suspeito, tudo rodando via WebGL e JavaScript.</p>
+        </div>
+    </div>
+
+    <!-- Botão principal para jogar -->
+    <div class="play-section">
+        <button class="btn-play" id="playNowBtn">
+            <i class="fas fa-play"></i> JOGAR AGORA 
+            <i class="fas fa-arrow-right"></i>
+        </button>
+        <p style="margin-top: 20px; opacity:0.8;"><i class="fas fa-mouse-pointer"></i> Clique no botão e entre no mundo Minecraft sem precisar baixar nada!</p>
+    </div>
+
+    <!-- Características especiais -->
+    <div class="features">
+        <div class="section-title">
+            <i class="fas fa-star-of-life"></i> Por que jogar aqui? <i class="fas fa-diamond"></i>
+        </div>
+        <div class="features-grid">
+            <div class="feature-item"><span class="feature-emoji">⚡</span> Performance incrível</div>
+            <div class="feature-item"><span class="feature-emoji">🎮</span> Controles iguais ao original</div>
+            <div class="feature-item"><span class="feature-emoji">🪓</span> Suporte a texturas</div>
+            <div class="feature-item"><span class="feature-emoji">🏆</span> Conquistas ativas</div>
+            <div class="feature-item"><span class="feature-emoji">🌍</span> Mundos infinitos</div>
+            <div class="feature-item"><span class="feature-emoji">🔧</span> Redstone funcional</div>
+        </div>
+    </div>
+
+    <!-- Como jogar passo a passo -->
+    <div class="section-title">
+        <i class="fas fa-question-circle"></i> Como começar a jogar?
+    </div>
+    <div class="steps">
+        <div class="step"><div class="step-number">1</div><strong>Clique em "JOGAR AGORA"</strong><br>Você será redirecionado para o jogo.</div>
+        <div class="step"><div class="step-number">2</div><strong>Aguarde carregar</strong><br>A primeira vez pode levar alguns segundos.</div>
+        <div class="step"><div class="step-number">3</div><strong>Crie seu mundo</strong><br>Clique em "Singleplayer" e depois "Create New World".</div>
+        <div class="step"><div class="step-number">4</div><strong>Divirta-se!</strong><br>Explore, construa e sobreviva no modo clássico!</div>
+    </div>
+
+    <!-- Aviso útil -->
+    <div class="alert-note">
+        <i class="fas fa-info-circle"></i> <strong>Dica importante:</strong> Para melhor experiência, use navegadores como Chrome, Edge ou Firefox. O jogo roda via tecnologia WebGL. <br>
+        ✅ <strong>Compatível com Windows, Mac, Linux, Chromebook e celulares Android (navegador desktop).</strong>
+    </div>
+
+    <footer>
+        <p><i class="far fa-copyright"></i> 2026 - Minecraft Web Edition | Jogue online sem instalar nada! <i class="fas fa-pickaxe"></i></p>
+        <p>Não somos afiliados à Mojang Studios. Minecraft é propriedade da Mojang AB.</p>
+        <p style="margin-top: 8px;">✨ O jogo é carregado diretamente da fonte oficial do Eaglercraft. ✨</p>
+    </footer>
+</div>
+
+<script>
+    // Link definitivo para onde será redirecionado
+    const GAME_LINK = "https://takaiwebsite.neocities.org/minecraft";
+
+    // Função para mostrar notificação estilosa (toast)
+    function showNotification(message, type = "success") {
+        const notif = document.createElement('div');
+        notif.innerText = message;
+        notif.style.position = 'fixed';
+        notif.style.bottom = '30px';
+        notif.style.left = '50%';
+        notif.style.transform = 'translateX(-50%)';
+        notif.style.backgroundColor = type === "success" ? "#2e7d32" : "#d32f2f";
+        notif.style.color = "white";
+        notif.style.padding = "12px 28px";
+        notif.style.borderRadius = "60px";
+        notif.style.fontWeight = "bold";
+        notif.style.zIndex = "1000";
+        notif.style.fontFamily = "Inter, sans-serif";
+        notif.style.backdropFilter = "blur(8px)";
+        notif.style.boxShadow = "0 4px 20px black";
+        notif.style.borderLeft = `5px solid ${type === "success" ? "#ffd966" : "#ff8888"}`;
+        document.body.appendChild(notif);
+        setTimeout(() => {
+            notif.style.opacity = "0";
+            setTimeout(() => notif.remove(), 500);
+        }, 2800);
+    }
+
+    // Botão principal - redirecionar para o jogo
+    const playBtn = document.getElementById('playNowBtn');
+    if (playBtn) {
+        playBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            // Efeito de clique e redirecionamento
+            showNotification("🚀 Abrindo o mundo Minecraft... Aguarde, você será redirecionado! 🚀", "success");
+            setTimeout(() => {
+                window.open(GAME_LINK, "_blank");
+                // Abre em nova aba para não fechar a página inicial
+                showNotification("✅ Jogo iniciado! Divirta-se construindo e explorando!", "success");
+            }, 200);
+        });
+    }
+
+    // Adicionar confetes ao clicar em qualquer card? não, mas um efeito legal
+    // Adicionar hover nos cards já tem, mas também um som simbólico?
+    // Nada de som, apenas uma experiência limpa.
+
+    // Mensagem de boas vindas
+    window.addEventListener('load', () => {
+        console.log("Site do Minecraft Web pronto! Clique no botão para jogar.");
+        showNotification("🎮 Bem-vindo, minerador! Clique em JOGAR AGORA e comece sua aventura! 🎮", "success");
+    });
+
+    // Prevenir cliques acidentais em links vazios
+    document.querySelectorAll('a[href="#"]').forEach(link => {
+        link.addEventListener('click', (e) => e.preventDefault());
+    });
+</script>
+</body>
+</html>
